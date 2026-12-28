@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "fileutils"
+
+STAGED_DIR = "build/staged"
+GIT_VARIABLES = ENV.keys.grep(/\AGIT_/).to_h { |name| [name, nil] }
+
+FileUtils.rm_rf(STAGED_DIR)
+system("git", "checkout-index", "--all", "--prefix=#{STAGED_DIR}/", exception: true)
+passed = system(GIT_VARIABLES, "rake", "--silent", "commit:check", chdir: STAGED_DIR)
+FileUtils.rm_rf(STAGED_DIR)
+abort "The commit is stopped. The check reads the staged files, so run `git add` after a correction" unless passed

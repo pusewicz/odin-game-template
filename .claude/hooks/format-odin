@@ -1,0 +1,16 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+
+ROOT = File.realpath("../..", __dir__)
+FORMATTED_DIRS = %w[src tools].map { |directory| "#{ROOT}/#{directory}/" }
+
+path = JSON.parse($stdin.read).dig("tool_input", "file_path").to_s
+exit unless path.end_with?(".odin") && File.file?(path)
+
+path = File.realpath(path)
+exit unless path.start_with?(*FORMATTED_DIRS)
+
+system("odinfmt", "-w", path, out: File::NULL)
+exit

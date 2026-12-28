@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/DanielGavin/ols/master/misc/ols.schema.json",
+  "collections": [
+    { "name": "engine", "path": "src/engine" },
+    { "name": "libraries", "path": "build/check_libraries" }
+  ],
+  "checker_args": "-vet -strict-style -disallow-do",
+  "enable_document_symbols": true,
+  "enable_hover": true,
+  "enable_snippets": true
+}
