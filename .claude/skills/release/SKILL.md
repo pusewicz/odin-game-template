@@ -11,8 +11,8 @@ Commit, sign, notarize or upload only when the owner asks for that step in this 
 
 1. Set `version` in `game.rb`. The owner chooses the number.
 2. Run `rake save:sample`, and then `rake save:check`. A new sample belongs in the commit. Do not change a released sample.
-3. Run `rake`, `rake playtest SEEDS=500`, `rake reference:check`, `rake speed`, `rake smoke` and `rake smoke:crash`.
-4. Run `rake smoke:linux` and `rake smoke:windows`.
+3. Run `rake check`, `rake fuzz`, `rake playtest SEEDS=500`, `rake speed`, `rake smoke` and `rake smoke:crash`.
+4. Run `rake smoke:linux`, `rake smoke:windows`, `rake windows:programs` and `rake windows:test`.
 5. Ask the owner for a commit before you build, because each log and crash report names the commit. The tree must be clean, or the name ends in `-dirty`.
 
 ## Build

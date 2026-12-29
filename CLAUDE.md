@@ -22,7 +22,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 ## Commands
 
 - `rake setup`: install the pinned SDL, miniaudio and `slangc`. Do this first.
-- `rake`: lint, test and build.
+- `rake`: lint, test and build. `rake check`: the full gate, also with RuboCop, the sanitizers and the references.
 - `rake lint:ruby` and `rake fmt:ruby`: RuboCop for the Rake files. They need `bundle install`. The rules are for Ruby 4.1, but the Rake files must also run on
   Ruby 3.3, which the Steam container and Ubuntu 26.04 have.
 - `rake doctor`: prove that the sanitizers and the leak check find planted bugs on this computer.

@@ -6,7 +6,7 @@ reload, crash reports, a bot, tests and packages for macOS, Windows and Linux. T
 ## Tools
 
 - Odin `dev-2026-12a`, `odinfmt`, `mold`, Ruby with Rake, CMake, Ninja and a C compiler.
-- `.ruby-version` names Ruby 4.1. The Rake files also run on Ruby 3.3 and later. `bundle install` installs RuboCop for `rake lint:ruby`; other tasks do not need it.
+- `.ruby-version` names Ruby 4.1. The Rake files also run on Ruby 3.3 and later. `bundle install` installs RuboCop for `rake check`; other tasks do not need it.
 - `ffmpeg` for `rake record`. Docker for the Linux and Windows builds.
 - On Linux, also the development packages of SDL.
 - `mold` is the linker: `brew install mold`. Its macOS support is a beta version. `LINKER=default rake ...` uses the system linker,
@@ -28,7 +28,7 @@ reload, crash reports, a bot, tests and packages for macOS, Windows and Linux. T
 4. Run `rake game:check` until it finds nothing. In Claude Code, a hook runs it at the start of each session, and Claude offers to do the missing steps.
 5. Run `rake game:todo`. It lists each part to replace, with file and line. Remove the `GAME:` comment when a part is done.
 6. Leave `rake run` open while you work: rules, picture and assets change at once. At the end, run `rake reference:update`, and look at the pictures in `references`.
-7. Run `rake`, commit, and push: `git push -u origin main`
+7. Run `rake check`, commit, and push: `git push -u origin main`
 
 Do not use the GitHub button "Use this template". It drops the common history, and then updates cannot merge.
 
@@ -70,6 +70,11 @@ The menu changes the volumes, full screen, the language, and the keys and button
 | `.claude`, `.githooks` | skills, a setup hook and a format hook for Claude Code, and the commit hook |
 
 A usual game changes only `game.rb`, `README.md`, `references`, `assets`, `src/game`, `src/view`, `src/passes` and `src/shared/picture.odin`. `rake -T` lists all tasks.
+
+## Checks
+
+- `rake`: lint, tests and a debug build. `rake check` is the full gate: also RuboCop, the address and thread sanitizers, and the references.
+- `rake fuzz ROUNDS=1000000 SEED=1`: change bytes in saves and replays, with the address sanitizer. The tests do the same with fewer rounds.
 
 ## Files of the player
 

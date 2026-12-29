@@ -34,5 +34,14 @@ CLOBBER.include(BUILD_DIR)
 
 task default: %i[lint test build]
 
+desc "The gate: everything that must pass before work is done"
+task :check do
+  %w[doctor lint lint:ruby test test:asan test:tsan build reference:check].each do |name|
+    puts "== #{name}"
+    Rake::Task[name].invoke
+  end
+  puts "== all checks passed"
+end
+
 desc "Install the pinned tools and libraries in #{TOOLS_DIR}"
 task setup: %w[slang:install sdl:install miniaudio:install hooks:install]

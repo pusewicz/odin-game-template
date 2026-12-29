@@ -13,7 +13,7 @@ description: Proves that a change in this game works and breaks nothing else. Us
 4. Open `build/after/picture.png` and look at it. Equal bytes do not show that the change is visible, and different bytes do not
    show that it is correct.
 5. Look at the diff for comments that you added, and remove them. Only `GAME:` and `TODO-UPDATE-COMMENT:` may stay.
-6. Run `rake`. Then run `rake playtest SEEDS=500`: the bot must finish each game with a valid state.
+6. Run `rake`, and `rake check` before a release or after a change of the engine. Then run `rake playtest SEEDS=500`: the bot must finish each game with a valid state.
 7. Run `rake reference:check`. It compares the scenes of `game.rb` with `references`. On a difference, it names the scene, and saves the new picture and
    `difference.png` in `build/references/<scene>`. Different pixels are pink.
 8. For the engine, shaders or the window, also run `rake smoke`, and `rake smoke:linux` and `rake smoke:windows` if Docker runs.
