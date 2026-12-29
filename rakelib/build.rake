@@ -7,14 +7,14 @@ MATH_FLAGS = %w[-define:ODIN_MATH_PURE=true].freeze
 ENGINE_FLAGS = %w[-collection:engine=src/engine].freeze
 LINKER = ENV.fetch("LINKER", "mold")
 LINKER_CHOICES = %w[mold default].freeze
-MOLD_INSTALL = { macos: "brew install mold", linux: "apt-get install mold" }.fetch(HOST_OS)
+MOLD_INSTALL = { macos: "brew install mold", linux: "apt-get install mold" }[HOST_OS]
 CONFIG_FLAGS = {
   debug: %w[-debug -o:minimal],
   release: %w[-o:speed -source-code-locations:filename]
 }.freeze
 SANITIZER_FLAGS = { address: %w[-debug -sanitize:address], thread: %w[-debug -sanitize:thread] }.freeze
 LEAK_FLAGS = %w[-define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true].freeze
-LIBRARY_EXTENSION = { macos: ".dylib", linux: ".so" }.fetch(HOST_OS)
+LIBRARY_EXTENSION = { macos: ".dylib", linux: ".so" }[HOST_OS]
 MODULE_LIBRARY = "#{HOST_BUILD_DIR}/debug/module#{LIBRARY_EXTENSION}".freeze
 MODULE_INPUTS = %w[src/module src/game src/view src/shared assets].freeze
 SYSTEM_LIBRARY_PATHS = %w[/usr/lib/ /System/].freeze

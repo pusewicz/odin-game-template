@@ -12,7 +12,8 @@ Encoding.default_external = Encoding::UTF_8
 HOST_OS = case RbConfig::CONFIG["host_os"]
           when /darwin/ then :macos
           when /linux/ then :linux
-          else abort "Build on macOS or Linux. `rake build:windows` makes the Windows version"
+          when /mingw|mswin/ then :windows
+          else abort "This system is not supported"
           end
 HOST_CPU = RbConfig::CONFIG["host_cpu"].match?(/arm64|aarch64/) ? "aarch64" : "x86_64"
 HOST_PLATFORM = ENV.fetch("HOST_PLATFORM", "#{HOST_OS}-#{HOST_CPU}").freeze

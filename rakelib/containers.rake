@@ -95,17 +95,13 @@ namespace :build do
     resource = "#{WINDOWS_WORK_DIR}/game.res.o"
     mkdir_p File.dirname(WINDOWS_BINARY), verbose: false
     render_template "packaging/windows/game.rc.erb", "#{WINDOWS_WORK_DIR}/game.rc"
-    sh "odin", "build", HOST_PACKAGE, "-out:#{object}", "-build-mode:obj", "-use-single-module",
-       "-target:windows_amd64", *CONFIG_FLAGS.fetch(:release), *engine_flags(WINDOWS_PLATFORM), *VET_FLAGS
+    sh "odin", "build", HOST_PACKAGE, "-out:#{object}", *WINDOWS_OBJECT_FLAGS,
+       *CONFIG_FLAGS.fetch(:release), *engine_flags(WINDOWS_PLATFORM), *VET_FLAGS
     run_in_container :windows, "convert", "assets/icon.png", "-filter", "box",
                      "-define", "icon:auto-resize=256,64,48,32,16", "#{WINDOWS_WORK_DIR}/icon.ico"
     run_in_container :windows, "x86_64-w64-mingw32-windres", "-I", WINDOWS_WORK_DIR, "#{WINDOWS_WORK_DIR}/game.rc",
                      resource
-    run_in_container :windows, "x86_64-w64-mingw32-gcc", "-municode", "-static", "-Wl,--subsystem,windows",
-                     "-o", WINDOWS_SYMBOLS, object, resource, "packaging/windows/chkstk.s",
-                     "#{sdl_directory(WINDOWS_PLATFORM)}/lib/libSDL3.a", miniaudio_library(WINDOWS_PLATFORM),
-                     *sdl_system_libraries(WINDOWS_PLATFORM),
-                     *WINDOWS_SYSTEM_LIBRARIES.map { |library| "-l#{library}" }
+    link_windows WINDOWS_SYMBOLS, "-Wl,--subsystem,windows", object, resource
     run_in_container :windows, "x86_64-w64-mingw32-strip", "-o", WINDOWS_BINARY, WINDOWS_SYMBOLS
     check_windows_manifest
   end

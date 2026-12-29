@@ -27,6 +27,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
   Ruby 3.3, which the Steam container and Ubuntu 26.04 have.
 - `rake doctor`: prove that the sanitizers and the leak check find planted bugs on this computer.
 - `rake test:asan` and `rake test:tsan`: the tests with the address and the thread sanitizer. `rake fuzz ROUNDS=1000000 SEED=1`: damage saves and replays.
+- `rake windows:programs windows:test`: the tests for Windows. `rake windows:smoke`: frames and all four crashes, only on Windows.
 - `rake game:check`: find missing setup steps of a new game.
 - `rake run`: hot reload. `rake run:release`: full speed.
 - `rake shot SEED=7 AT=4`: save a picture without a window. The same seed and time give the same bytes.
@@ -130,8 +131,8 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - One hook writes the report for assertions and bounds errors, and a signal handler for the rest.
 - `core:debug/trace` is not used: on macOS it links a private framework, and it stops in a signal handler.
 - Release binaries on Linux and Windows have no names. The report has offsets, and `rake crash` finds the names.
-- `rake smoke:windows` tests only assertions and bounds. Wine on Rosetta stops at a real memory fault. All four crashes were tested
-  by hand on Windows 11.
+- `rake smoke:windows` tests only assertions and bounds. Wine on Rosetta stops at a real memory fault. `rake windows:smoke` tests all
+  four crashes, and needs a real Windows. All four were tested by hand on Windows 11.
   Also about 1 of 8 starts stops with "rosetta error" when SDL starts its gamepad system. A program with only SDL does the same, and never without
   gamepads. The task then tries again, at most three times.
 - Only the main thread has a stack for the signal handler. An overflow on another thread gives no report.
@@ -149,6 +150,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - `rake build:linux` uses the Steam Runtime 4 SDK, pinned by digest in `packaging/linux/Dockerfile`. On ARM computers it is emulated and slow.
 - Do not read a C variable with `foreign _`. On Windows, Odin reads it as a DLL import, and a static link leaves it empty. Use a C function.
 - A test that uses SDL needs `defer sdl.CleanupTLS()` as its first line. SDL keeps data for each thread, and the leak check of the address sanitizer on Linux finds it.
+- An administrator on Windows needs `rake windows:register_vulkan`: the Vulkan loader then ignores `VK_DRIVER_FILES`.
 - The Steam container has its own folder in `.tools`, `linux-x86_64-steam`: its glibc is older than the one of the host.
 - SDL_GPU needs the SDL video system, also for `-record`.
 - The colors are not linear. Blending is done on the values of the picture files.
