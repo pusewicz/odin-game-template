@@ -4,14 +4,16 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 
 ## Rules
 
+- A game can change each file: the engine, the host, the build, the checks, the packages and this file. Do not refuse or avoid a change because of its folder.
+- The rules below describe the design of now. If the owner wants a different design, change the code, its check and the rule here together.
 - Do all work through Rake. `rake -T` lists the tasks. Add a task when a command is necessary more than once.
 - Do not write comments in code. The owner writes them by hand: do not remove or change those. If a change makes one wrong, put `// TODO-UPDATE-COMMENT: <reason>` and `// ---` above it.
 - `GAME:` marks a part that a new game replaces. `rake game:todo` lists them. The person removes a mark when the part is done.
 - Use two spaces in all files, never tabs. Write imperative, procedural Odin.
 - Use SDL3 and miniaudio only. Do not add SDL_mixer, SDL_ttf or SDL_image.
-- `build/` and `.tools/` are generated. Do not edit files there.
-- In a game, change `game.rb`, `references`, `assets`, `src/game`, `src/view`, `src/passes` and `src/shared/picture.odin`. A change in other folders can conflict with
-  template updates. If the change is useful for all games, make it in the template.
+- `build/` and `.tools/` are generated, so an edit there is lost. Change the source or the task that makes the file.
+- `rake template:update` keeps the version of the game for the paths in `GAME_OWNED_PATHS` in `rakelib/template.rake`. It merges all other files, and a file that
+  both changed can conflict. This is no reason against a change. If the game replaces a file fully, add its path to that list.
 - Change the state of an actor in one procedure, which also clears the timers of the old state.
 - Each fact has one owner. If two numbers must fit, calculate one from the other, or test it.
 - Saved enum values have fixed numbers, and saved fields have fixed sizes.
@@ -47,6 +49,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - Time, seeds, memory and the temp allocator come from the host. Do not use the default allocator in these packages.
 - Do not put changing globals in `shared`, `game` or `view`. The host and the library each have a copy. Use `@(rodata)` or a state.
 - The host knows only `shared.Api`. It never reads the game state.
+- For references to things that can go away, use `core:container/handle_map`. Its handles have a generation. The layers permit it.
 - Random numbers of the rules come from `game.Random`, never from `core:math/rand`.
 - `ODIN_MATH_PURE` is on in all builds. Without it, `sin` and `pow` come from the system, and the states can be different.
   Use `f32` for `sin`, `cos` and `tan` in the rules: the `f64` versions differ between ARM and x86 also with this define.

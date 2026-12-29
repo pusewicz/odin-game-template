@@ -16,7 +16,7 @@ reload, crash reports, a bot, tests and packages for macOS, Windows and Linux. T
 1. Clone this repository, and keep it as the remote `template`:
 
    ```
-   git clone -o template <address of this repository> my-game
+   git clone -o template https://github.com/pusewicz/odin-game-template.git my-game
    cd my-game
    git remote add origin <address of the new, empty repository>
    ```

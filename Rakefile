@@ -7,6 +7,8 @@ require "rake/clean"
 require "rbconfig"
 require_relative "game"
 
+Encoding.default_external = Encoding::UTF_8
+
 HOST_OS = case RbConfig::CONFIG["host_os"]
           when /darwin/ then :macos
           when /linux/ then :linux

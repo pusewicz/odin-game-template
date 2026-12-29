@@ -57,7 +57,7 @@ The type `Input` changes, so stop `rake run` and start it again.
    with `cycle` needs `.CLEAR` or `.DONT_CARE` for depth and for stencil.
 5. Put its data in `Picture` in `src/shared/picture.odin`, and fill it in `src/view`.
 
-Do not change `src/engine/renderer` for one pass. If a resource helper is useful for all games, add it in the template.
+A pass usually needs no change in `src/engine/renderer`. If it needs one, change the renderer.
 
 ## Marks
 
