@@ -68,7 +68,8 @@ namespace :test do
     short = places.merge("home folder" => "/Users/al", "user name" => "al")
     refused = {
       "home" => ["a\0/Users/somebody/x\0", places], "project" => ["\xFF/work/secret/src/a.odin", places],
-      "wide" => ["\0\0#{"/work/secret".encode("UTF-16LE").b}", places], "user" => ["owner=somebody;", places], "tar_owner" => ["ustar\x0000somebody\0", places],
+      "wide" => ["\0\0#{"/work/secret".encode("UTF-16LE").b}", places], "user" => ["owner=somebody;", places],
+      "tar_owner" => ["ustar\x0000somebody\0", places],
       "wide_user" => ["\0#{"somebody".encode("UTF-16LE").b}\0\0", places], "short" => ["C:\\Users\\al\\x", short]
     }
     permitted = { "part" => ["somebodyelse", places], "short_word" => ["al, medal, al", short], "container" => ["/game/src/host", places] }

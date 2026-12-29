@@ -6,6 +6,7 @@ reload, crash reports, a bot, tests and packages for macOS, Windows and Linux. T
 ## Tools
 
 - Odin `dev-2026-12a`, `odinfmt`, `mold`, Ruby with Rake, CMake, Ninja and a C compiler.
+- `.ruby-version` names Ruby 4.1. The Rake files also run on Ruby 3.3 and later. `bundle install` installs RuboCop for `rake lint:ruby`; other tasks do not need it.
 - `ffmpeg` for `rake record`. Docker for the Linux and Windows builds.
 - On Linux, also the development packages of SDL.
 - `mold` is the linker: `brew install mold`. Its macOS support is a beta version. `LINKER=default rake ...` uses the system linker,

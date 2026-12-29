@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
-CRASH_KINDS = { "Assertion" => /panic: This is a test crash/i, "Bounds" => /\d+ is out of range 0\.\.<3/,
-                "Memory" => /Signal SIG(SEGV|BUS)|Exception 0xC0000005/i, "Stack" => /Signal SIG(SEGV|BUS)|Exception 0xC00000FD/i }.freeze
+CRASH_KINDS = {
+  "Assertion" => /panic: This is a test crash/i,
+  "Bounds" => /\d+ is out of range 0\.\.<3/,
+  "Memory" => /Signal SIG(SEGV|BUS)|Exception 0xC0000005/i,
+  "Stack" => /Signal SIG(SEGV|BUS)|Exception 0xC00000FD/i
+}.freeze
 CRASH_TEST_EXIT_CODE = 86
 CRASH_DATA_DIR = "#{BUILD_DIR}/crash_data".freeze
+REPORT_FACTS = %w[Commit GPU System Display].freeze
 
 def check_crash_reports(binary, kinds = CRASH_KINDS)
   kinds.each do |kind, message|
@@ -16,7 +21,7 @@ def check_crash_reports(binary, kinds = CRASH_KINDS)
 
     report = File.read(path, encoding: "UTF-8")
     abort "#{kind}: the report has no message:\n#{report}" unless report.match?(message)
-    abort "#{kind}: the report has no commit, GPU, system or display" unless %w[Commit GPU System Display].all? { |fact| report.include?("#{fact}: ") }
+    abort "#{kind}: the report has no commit, GPU, system or display" unless REPORT_FACTS.all? { |fact| report.include?("#{fact}: ") }
     abort "#{kind}: the report has no call stack:\n#{report}" unless report.scan(/\+0x\h+/).size >= 3
     abort "#{kind}: the report has a private path:\n#{report}" if report.include?(Dir.home) || report.include?(Dir.pwd)
     yield(binary, "-data:#{CRASH_DATA_DIR}", "-mute", "-frames:1")
@@ -44,9 +49,9 @@ task :crash do
   binary = CRASH_BINARIES.fetch(report[/^System: (\w+)/, 1]) { abort "The report does not name its system" }
   table = procedure_table(binary.fetch(:path))
   puts(report.gsub(/^(#{Regexp.escape(GAME.fetch(:id))}(?:\.exe)?\+0x(\h+)).*$/) do
-    address = binary.fetch(:base) + $2.hex
+    address = binary.fetch(:base) + Regexp.last_match(2).hex
     following = table.bsearch_index { |start, _| start > address } || table.size
-    "#{$1} #{table[following - 1].last}"
+    "#{Regexp.last_match(1)} #{table[following - 1].last}"
   end)
 end
 

@@ -33,12 +33,11 @@ SHADER_SOURCES.each do |source|
          *target, *SHADER_FLAGS, "-o", output
       touch output, verbose: false
     end
-    task shaders: output
   end
 end
 
 desc "Compile the shaders to Metal and SPIR-V"
-task :shaders
+task shaders: SHADER_SOURCES.to_a.product(SHADER_TARGETS.keys).map { |source, extension| source.pathmap("#{SHADER_DIR}/%n.#{extension}") }
 
 namespace :slang do
   desc "Install the pinned slangc #{SLANG_VERSION}"
