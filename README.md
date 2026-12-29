@@ -25,9 +25,10 @@ reload, crash reports, a bot, tests and packages for macOS, Windows and Linux. T
 2. Install the pinned SDL, miniaudio and shader compiler in `.tools`: `rake setup`. It also sets `core.hooksPath` of this repository to
    `.githooks`. Before each commit, the hook checks format and layers of the staged files.
 3. Answer the questions below, and write a new `README.md`.
-4. Run `rake game:todo`. It lists each part to replace, with file and line. Remove the `GAME:` comment when a part is done.
-5. Leave `rake run` open while you work: rules, picture and assets change at once. At the end, run `rake reference:update`, and look at the pictures in `references`.
-6. Run `rake`, commit, and push: `git push -u origin main`
+4. Run `rake game:check` until it finds nothing. In Claude Code, a hook runs it at the start of each session, and Claude offers to do the missing steps.
+5. Run `rake game:todo`. It lists each part to replace, with file and line. Remove the `GAME:` comment when a part is done.
+6. Leave `rake run` open while you work: rules, picture and assets change at once. At the end, run `rake reference:update`, and look at the pictures in `references`.
+7. Run `rake`, commit, and push: `git push -u origin main`
 
 Do not use the GitHub button "Use this template". It drops the common history, and then updates cannot merge.
 
@@ -65,7 +66,7 @@ The menu changes the volumes, full screen, the language, and the keys and button
 | `src/host` | the main program. It owns the memory, the settings file and the save file, and connects everything |
 | `src/engine` | `platform`, `renderer`, `audio`, `storage`, `diagnostics`, `hot_reload`, `recorder` |
 | `tools`, `packaging`, `rakelib` | small tools for checks, package files, Rake tasks |
-| `.claude`, `.githooks` | skills and a format hook for Claude Code, and the commit hook |
+| `.claude`, `.githooks` | skills, a setup hook and a format hook for Claude Code, and the commit hook |
 
 A usual game changes only `game.rb`, `README.md`, `references`, `assets`, `src/game`, `src/view`, `src/passes` and `src/shared/picture.odin`. `rake -T` lists all tasks.
 

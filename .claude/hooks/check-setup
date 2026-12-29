@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require "open3"
+
+ROOT = File.realpath("../..", __dir__)
+ADVICE = "Before other work, tell the user which steps are missing, and offer to do them as README.md describes under " \
+         "\"Start a new game\". Ask for the names and the address of the repository, do not invent them."
+
+begin
+  output, status = Open3.capture2e("rake", "--silent", "game:check", chdir: ROOT)
+  complete = status.success?
+rescue Errno::ENOENT
+  output = "Rake is not installed. README.md lists the tools"
+  complete = false
+end
+
+context = { hookEventName: "SessionStart", additionalContext: complete ? output : "#{output}\n#{ADVICE}" }
+result = { hookSpecificOutput: context }
+result[:systemMessage] = output.strip unless complete
+puts JSON.generate(result)

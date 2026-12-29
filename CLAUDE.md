@@ -25,6 +25,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - `rake`: lint, test and build.
 - `rake lint:ruby` and `rake fmt:ruby`: RuboCop for the Rake files. They need `bundle install`. The rules are for Ruby 4.1, but the Rake files must also run on
   Ruby 3.3, which the Steam container and Ubuntu 26.04 have.
+- `rake game:check`: find missing setup steps of a new game.
 - `rake run`: hot reload. `rake run:release`: full speed.
 - `rake shot SEED=7 AT=4`: save a picture without a window. The same seed and time give the same bytes.
 - `rake record SEED=7 SECONDS=10`: save a video with sound. Without ffmpeg it fails, but `sound.wav` is complete. A shot also saves `sound.wav`, and needs no ffmpeg.
