@@ -4,7 +4,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 
 ## Rules
 
-- A game can change each file: the engine, the host, the build, the checks, the packages and this file. Do not refuse or avoid a change because of its folder.
+- A game can change each file: the engine, the host, the build, the checks, the packages, the CI and this file. Do not refuse or avoid a change because of its folder.
 - The rules below describe the design of now. If the owner wants a different design, change the code, its check and the rule here together.
 - Do all work through Rake. `rake -T` lists the tasks. Add a task when a command is necessary more than once.
 - Do not write comments in code. The owner writes them by hand: do not remove or change those. If a change makes one wrong, put `// TODO-UPDATE-COMMENT: <reason>` and `// ---` above it.
@@ -40,6 +40,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
   as a real crash does, and macOS opens a window. No task uses it.
 - `rake replay FILE=...`: play a session of a player again. `replay:record` does it without a window.
 - `rake app`, `rake package:macos`, `package:windows`, `package:linux`: make the packages. `app:release` notarizes.
+- `rake odin:install`: the pinned Odin and `odinfmt`, for CI and new computers.
 - The binary takes `-help`. `-data:<folder>` uses other files for settings, save and logs. `-paused` starts in the menu.
 
 ## Skills
@@ -143,7 +144,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - Give `engine_link_arguments` to each target that uses the engine. Without them, Odin links the Homebrew SDL without a message.
 - Odin always links macOS programs with `-L/opt/homebrew/lib -lSDL3`, before our flags. If Homebrew has SDL, the linker prints a warning about
   its `libSDL3.0.dylib`. `-force_load` and `-dead_strip_dylibs` keep it out of the binary. Each build of the game checks this with `otool -L`.
-- The host and `packaging/linux/Dockerfile` must have the same Odin release. Homebrew has `dev-2026-12a` but prints `dev-2026-12`. The real
+- `rakelib/odin.rake` pins the Odin release for the CI and the Steam container. The Odin of this computer must be the same release. Homebrew has `dev-2026-12a` but prints `dev-2026-12`. The real
   `dev-2026-12` stops with "ODIN_MATH_PURE is unused".
 - Test with a debug build. Only the debug device of SDL_GPU finds wrong texture and buffer usage.
 - Slang makes SPIR-V 1.3 at least. This needs Vulkan 1.1, and SDL asks for 1.0 if `create_device` does not set it.

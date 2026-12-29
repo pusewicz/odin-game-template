@@ -2,8 +2,8 @@ FROM --platform=linux/amd64 registry.gitlab.steamos.cloud/steamrt/steamrt4/sdk:4
 RUN apt-get update \
   && apt-get install -y --no-install-recommends rake mesa-vulkan-drivers vulkan-validationlayers \
   && rm -rf /var/lib/apt/lists/*
-ARG ODIN_URL=https://github.com/odin-lang/Odin/releases/download/dev-2026-12a/odin-linux-amd64-dev-2026-12a-christmas.tar.gz
-ARG ODIN_CHECKSUM=891edd28dd430925b1d22de0d73e731eb9a74d049bf16ee50244e970b94c00c3
+ARG ODIN_URL
+ARG ODIN_CHECKSUM
 RUN curl -fsSL -o /tmp/odin.tar.gz "${ODIN_URL}" \
   && echo "${ODIN_CHECKSUM}  /tmp/odin.tar.gz" | sha256sum --check \
   && mkdir -p /opt/odin \

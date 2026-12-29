@@ -8,7 +8,8 @@ reload, crash reports, a bot, tests and packages for macOS, Windows and Linux. T
 - Odin `dev-2026-12a`, `odinfmt`, `mold`, Ruby with Rake, CMake, Ninja and a C compiler.
 - `.ruby-version` names Ruby 4.1. The Rake files also run on Ruby 3.3 and later. `bundle install` installs RuboCop for `rake check`; other tasks do not need it.
 - `ffmpeg` for `rake record`. Docker for the Linux and Windows builds.
-- On Linux, also the development packages of SDL.
+- On Ubuntu 26.04, `sudo packaging/ubuntu/setup.sh` installs the compiler, `mold`, Ruby and the development packages of SDL.
+- `rake odin:install` installs the pinned Odin and `odinfmt` in `.tools`, and `rake odin:path` prints the folders for `PATH`.
 - `mold` is the linker: `brew install mold`. Its macOS support is a beta version. `LINKER=default rake ...` uses the system linker,
   and `rake lint` also builds with it.
 
@@ -67,7 +68,7 @@ The menu changes the volumes, full screen, the language, and the keys and button
 | `src/engine` | `platform`, `renderer`, `audio`, `storage`, `diagnostics`, `hot_reload`, `recorder` |
 | `doctor` | planted bugs that prove that the sanitizers and the leak check work |
 | `tools`, `packaging`, `rakelib` | small tools for checks, package files, Rake tasks |
-| `.claude`, `.githooks` | skills, a setup hook and a format hook for Claude Code, and the commit hook |
+| `.claude`, `.githooks`, `.github` | skills, a setup hook and a format hook for Claude Code, the commit hook, and the CI |
 
 A usual game changes only `game.rb`, `README.md`, `references`, `assets`, `src/game`, `src/view`, `src/passes` and `src/shared/picture.odin`. `rake -T` lists all tasks.
 
@@ -75,6 +76,9 @@ A usual game changes only `game.rb`, `README.md`, `references`, `assets`, `src/g
 
 - `rake`: lint, tests and a debug build. `rake check` is the full gate: also RuboCop, the address and thread sanitizers, and the references.
 - `rake fuzz ROUNDS=1000000 SEED=1`: change bytes in saves and replays, with the address sanitizer. The tests do the same with fewer rounds.
+- CI (`.github/workflows/ci.yml`): a push to `main` and a pull request start one job, `rake check` on Ubuntu. A tag `v*`, or a start by hand, runs all
+  seven: Ubuntu on x86-64 and ARM, macOS, the Steam Linux Runtime, the Windows cross-build, and its tests, picture and crash reports on Windows Server 2022 and 2025.
+- In a private repository, GitHub Actions costs money. A minute on macOS costs about ten times as much as on Linux.
 
 ## Files of the player
 

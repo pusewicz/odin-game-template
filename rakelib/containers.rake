@@ -54,8 +54,9 @@ def render_template(path, output)
   File.write(output, ERB.new(File.read(path)).result(binding))
 end
 
-def build_container(system, directory)
-  sh "docker", "build", "--quiet", "--platform", "linux/amd64", "--tag", container_image(system), directory
+def build_container(system, directory, arguments = {})
+  sh "docker", "build", "--quiet", "--platform", "linux/amd64", "--tag", container_image(system),
+     *arguments.flat_map { |name, value| ["--build-arg", "#{name}=#{value}"] }, directory
 end
 
 def install_in_container(system, platform)
@@ -73,7 +74,8 @@ end
 
 namespace :container do
   task :linux do
-    build_container :linux, "packaging/linux"
+    url, checksum = odin_package("linux-x86_64")
+    build_container :linux, "packaging/linux", { "ODIN_URL" => url, "ODIN_CHECKSUM" => checksum }
     install_in_container :linux, LINUX_PLATFORM
   end
 
