@@ -146,6 +146,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - Slang makes SPIR-V 1.3 at least. This needs Vulkan 1.1, and SDL asks for 1.0 if `create_device` does not set it.
 - `rake build:linux` uses the Steam Runtime 4 SDK, pinned by digest in `packaging/linux/Dockerfile`. On ARM computers it is emulated and slow.
 - Do not read a C variable with `foreign _`. On Windows, Odin reads it as a DLL import, and a static link leaves it empty. Use a C function.
+- The Steam container has its own folder in `.tools`, `linux-x86_64-steam`: its glibc is older than the one of the host.
 - SDL_GPU needs the SDL video system, also for `-record`.
 - The colors are not linear. Blending is done on the values of the picture files.
 - Odin evaluates the upper bound of `for _ in 0 ..< f()` before each iteration. If `f` changes state, put the result in a

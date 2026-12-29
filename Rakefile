@@ -15,7 +15,7 @@ HOST_OS = case RbConfig::CONFIG["host_os"]
           else abort "Build on macOS or Linux. `rake build:windows` makes the Windows version"
           end
 HOST_CPU = RbConfig::CONFIG["host_cpu"].match?(/arm64|aarch64/) ? "aarch64" : "x86_64"
-HOST_PLATFORM = "#{HOST_OS}-#{HOST_CPU}".freeze
+HOST_PLATFORM = ENV.fetch("HOST_PLATFORM", "#{HOST_OS}-#{HOST_CPU}").freeze
 
 def platform_system(platform)
   platform[/\A[a-z]+/].to_sym

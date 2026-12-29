@@ -5,6 +5,7 @@ MINIAUDIO_CHECKSUM = "838ba55a21c9142adf7b76bdc4351e5cd8b7ae128f46b25ec25f94ae99
 MINIAUDIO_URL = "https://github.com/mackron/miniaudio/archive/refs/tags/#{MINIAUDIO_VERSION}.tar.gz".freeze
 MINIAUDIO_SOURCE_DIR = "#{TOOLS_DIR}/miniaudio-#{MINIAUDIO_VERSION}-source".freeze
 MINIAUDIO_BUILD_FILE = "src/engine/audio/miniaudio.c"
+MINIAUDIO_INPUTS = [MINIAUDIO_BUILD_FILE, "rakelib/miniaudio.rake"].freeze
 MINIAUDIO_LIBRARIES = {
   macos: "lib/darwin/miniaudio.a",
   linux: "lib/miniaudio.a",
@@ -25,9 +26,24 @@ def miniaudio_library(platform)
   "#{libraries_directory(platform)}/miniaudio/#{MINIAUDIO_LIBRARIES.fetch(platform_system(platform))}"
 end
 
+def miniaudio_stamp(platform)
+  "#{libraries_directory(platform)}/inputs.sha256"
+end
+
+def miniaudio_inputs
+  MINIAUDIO_INPUTS.map { |path| Digest::SHA256.file(path).hexdigest }.join("\n")
+end
+
 def miniaudio_current?(platform)
-  library = miniaudio_library(platform)
-  File.exist?(library) && File.mtime(library) >= File.mtime(MINIAUDIO_BUILD_FILE)
+  stamp = miniaudio_stamp(platform)
+  File.exist?(miniaudio_library(platform)) && File.exist?(stamp) && File.read(stamp) == miniaudio_inputs
+end
+
+def install_miniaudio(platform, &)
+  return if miniaudio_current?(platform)
+
+  miniaudio_build_commands(platform).each(&)
+  File.write(miniaudio_stamp(platform), miniaudio_inputs)
 end
 
 def copy_miniaudio_bindings(directory)
@@ -53,6 +69,6 @@ end
 namespace :miniaudio do
   desc "Build the pinned static miniaudio #{MINIAUDIO_VERSION}"
   task :install do
-    miniaudio_build_commands(HOST_PLATFORM).each { |command| sh(*command) }
+    install_miniaudio(HOST_PLATFORM) { |command| sh(*command) }
   end
 end

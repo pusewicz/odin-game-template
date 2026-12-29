@@ -36,6 +36,12 @@ def sdl_build_commands(platform)
   ]
 end
 
+def install_sdl(platform, &)
+  return if File.directory?(sdl_directory(platform))
+
+  sdl_build_commands(platform).each(&)
+end
+
 def sdl_system_libraries(platform)
   File.read("#{sdl_directory(platform)}/lib/pkgconfig/sdl3.pc")[/^Libs:.*?-lSDL3(.*)$/, 1].split
 end
@@ -56,6 +62,6 @@ end
 namespace :sdl do
   desc "Build the pinned static SDL #{SDL_VERSION}"
   task :install do
-    sdl_build_commands(HOST_PLATFORM).each { |command| sh(*command) }
+    install_sdl(HOST_PLATFORM) { |command| sh(*command) }
   end
 end

@@ -7,16 +7,16 @@ CRASH_KINDS = {
   "Stack" => /Signal SIG(SEGV|BUS)|Exception 0xC00000FD/i
 }.freeze
 CRASH_TEST_EXIT_CODE = 86
-CRASH_DATA_DIR = "#{BUILD_DIR}/crash_data".freeze
 REPORT_FACTS = %w[Commit GPU System Display].freeze
 
 def check_crash_reports(binary, kinds = CRASH_KINDS)
+  data = "#{File.dirname(binary)}/crash_data"
   kinds.each do |kind, message|
-    rm_rf CRASH_DATA_DIR, verbose: false
-    _, status = yield(binary, "-crash:#{kind}", "-data:#{CRASH_DATA_DIR}", "-mute", "-frames:1")
+    rm_rf data, verbose: false
+    _, status = yield(binary, "-crash:#{kind}", "-data:#{data}", "-mute", "-frames:1")
     abort "#{kind}: the exit code is #{status.exitstatus.inspect}, not #{CRASH_TEST_EXIT_CODE}" unless status.exitstatus == CRASH_TEST_EXIT_CODE
 
-    path = "#{CRASH_DATA_DIR}/crash.txt"
+    path = "#{data}/crash.txt"
     abort "#{kind}: the game wrote no report" unless File.exist?(path)
 
     report = File.read(path, encoding: "UTF-8")
@@ -24,8 +24,8 @@ def check_crash_reports(binary, kinds = CRASH_KINDS)
     abort "#{kind}: the report has no commit, GPU, system or display" unless REPORT_FACTS.all? { |fact| report.include?("#{fact}: ") }
     abort "#{kind}: the report has no call stack:\n#{report}" unless report.scan(/\+0x\h+/).size >= 3
     abort "#{kind}: the report has a private path:\n#{report}" if report.include?(Dir.home) || report.include?(Dir.pwd)
-    yield(binary, "-data:#{CRASH_DATA_DIR}", "-mute", "-frames:1")
-    log = FileList["#{CRASH_DATA_DIR}/log*.txt"].map { |file| File.read(file, encoding: "UTF-8") }.join
+    yield(binary, "-data:#{data}", "-mute", "-frames:1")
+    log = FileList["#{data}/log*.txt"].map { |file| File.read(file, encoding: "UTF-8") }.join
     abort "#{kind}: the next start does not tell about the report" unless log.include?("The last run crashed")
   end
   puts "The reports of #{kinds.size} crashes are correct"

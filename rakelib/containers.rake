@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-LINUX_PLATFORM = "linux-x86_64"
+LINUX_PLATFORM = "linux-x86_64-steam"
 WINDOWS_PLATFORM = "windows-x86_64"
 VIRTUAL_DISPLAY = ["xvfb-run", "-a", "-s", "-screen 0 1600x900x24"].freeze
 WINDOWS_WORK_DIR = "#{BUILD_DIR}/work/windows".freeze
@@ -14,10 +14,16 @@ def container_image(system)
   "#{GAME.fetch(:id)}-#{system}"
 end
 
+def container_user(command)
+  return [] if HOST_OS != :linux || command.include?("wine")
+
+  ["--user", "#{Process.uid}:#{Process.gid}", "--env", "HOME=/tmp"]
+end
+
 def container_command(system, *command)
-  ["docker", "run", "--rm", "--init", "--platform", "linux/amd64", "--volume", "#{Dir.pwd}:/game",
-   "--env", "GAME_COMMIT=#{game_commit}", "--env", "SDL_AUDIO_DRIVER=dummy",
-   container_image(system), *command]
+  ["docker", "run", "--rm", "--init", "--platform", "linux/amd64", *container_user(command), "--volume", "#{Dir.pwd}:/game",
+   "--env", "GAME_COMMIT=#{game_commit}", *(["--env", "HOST_PLATFORM=#{LINUX_PLATFORM}"] if system == :linux),
+   "--env", "SDL_AUDIO_DRIVER=dummy", container_image(system), *command]
 end
 
 def run_in_container(system, *command)
@@ -53,9 +59,8 @@ def build_container(system, directory)
 end
 
 def install_in_container(system, platform)
-  commands = File.directory?(sdl_directory(platform)) ? [] : sdl_build_commands(platform)
-  commands += miniaudio_build_commands(platform) unless miniaudio_current?(platform)
-  commands.each { |command| run_in_container system, *command }
+  install_sdl(platform) { |command| run_in_container system, *command }
+  install_miniaudio(platform) { |command| run_in_container system, *command }
 end
 
 def check_windows_manifest
