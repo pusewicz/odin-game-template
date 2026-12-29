@@ -72,6 +72,11 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - `picture_layout` in `src/shared/picture.odin` gives the size of the picture. The rules use `CANVAS_SMALLEST`, never the size of the window.
 - `layout_test.odin` checks scenes, menu pages and a bot game in all languages: no text over a text, all in the picture and in the atlas.
 
+## Font
+
+- The font is `assets/fonts/monogram-extended.ttf`. `rake assets:draw` draws its letters in `assets/atlas.png` with `assets/truetype.rb`. The game reads only the atlas.
+- The TTF has no ○, □ and △ for the PlayStation buttons, and its × is small. `SHAPES` in `assets/draw.rb` draws these four.
+
 ## HiDPI
 
 - SDL window sizes are pixels on Windows and X11, and points on macOS and Wayland. `src/engine/platform/display.odin` converts them. Do not give SDL a size without it.

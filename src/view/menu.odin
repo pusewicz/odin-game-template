@@ -5,7 +5,7 @@ import "core:math/linalg"
 import "../shared"
 
 @(private = "file")
-ROW_HEIGHT :: 12
+ROW_HEIGHT :: 15
 @(private = "file")
 MENU_WIDTH :: 210
 
@@ -221,19 +221,19 @@ menu_draw :: proc(
   }
   canvas := shared.picture_canvas(&frame.picture)
   count := item_count(menu.page)
-  size := [2]f32{MENU_WIDTH, f32(count) * ROW_HEIGHT + 28}
+  size := [2]f32{MENU_WIDTH, f32(count) * ROW_HEIGHT + 22}
   corner := linalg.floor((canvas - size) / 2)
   draw_box(frame, {}, canvas, {0, 0, 0, 0.5})
   draw_box(frame, corner - 1, size + 2, ACCENT)
   draw_box(frame, corner, size, DARK)
   texts := &TEXTS[settings.language]
-  draw_centered(frame, texts[PAGE_TITLES[menu.page]], corner.y + 7, ACCENT)
+  draw_centered(frame, texts[PAGE_TITLES[menu.page]], corner.y + 2, ACCENT)
   for index in 0 ..< count {
-    top := corner.y + 22 + f32(index) * ROW_HEIGHT
+    top := corner.y + 19 + f32(index) * ROW_HEIGHT
     item := item_at(menu.page, index)
     selected := index == menu.item
     if selected {
-      draw_box(frame, {corner.x + 4, top - 2}, {size.x - 8, ROW_HEIGHT}, {1, 1, 1, 0.12})
+      draw_box(frame, {corner.x + 4, top - 1}, {size.x - 8, ROW_HEIGHT}, {1, 1, 1, 0.12})
     }
     color := ACCENT if selected else LIGHT
     draw_text(frame, texts[ITEM_TEXTS[item]], {corner.x + 10, top}, color)
@@ -259,7 +259,7 @@ draw_value :: proc(
     for step in 0 ..< shared.VOLUME_STEPS {
       left := right.x - f32(shared.VOLUME_STEPS - step) * 6
       shade := color if step < volume else shared.Color{1, 1, 1, 0.2}
-      draw_box(frame, {left, right.y}, {4, 7}, shade)
+      draw_box(frame, {left, right.y + 3}, {4, 7}, shade)
     }
   case .Full_Screen:
     draw_right(frame, texts[.On if settings.full_screen else .Off], right, color)

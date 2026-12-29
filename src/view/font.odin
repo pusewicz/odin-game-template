@@ -6,21 +6,26 @@ import "core:unicode/utf8"
 
 import "../shared"
 
-GLYPH_EXTENT :: [2]f32{6, 8}
-GLYPH_COLUMNS :: 16
+GLYPH_EXTENT :: [2]f32{8, 12}
+GLYPH_ADVANCE :: 6
+GLYPH_OVERHANG :: 1
+GLYPH_COLUMNS :: 32
 GLYPH_ORIGIN :: [2]f32{0, 16}
-FONT_FIRST :: ' '
-FONT_LAST :: '~'
-FONT_EXTRA :: "äöüÄÖÜß×○□△"
-PROMPT_HEIGHT :: 10
+FONT_EXTRA :: "‘’‚“”„–—…•€←↑→↓○□△"
+PROMPT_HEIGHT :: 14
+@(private = "file", rodata)
+FONT_RANGES := [?][2]rune{{0x20, 0x7e}, {0xa0, 0x17e}}
 @(private = "file")
 SHADE :: shared.Color{0.06, 0.07, 0.12, 1}
 
 font_glyph :: proc(letter: rune) -> (glyph: int, ok: bool) {
-  if letter >= FONT_FIRST && letter <= FONT_LAST {
-    return int(letter - FONT_FIRST), true
+  index := 0
+  for range in FONT_RANGES {
+    if letter >= range[0] && letter <= range[1] {
+      return index + int(letter - range[0]), true
+    }
+    index += int(range[1] - range[0]) + 1
   }
-  index := int(FONT_LAST - FONT_FIRST) + 1
   for extra in FONT_EXTRA {
     if extra == letter {
       return index, true
@@ -28,6 +33,14 @@ font_glyph :: proc(letter: rune) -> (glyph: int, ok: bool) {
     index += 1
   }
   return 0, false
+}
+
+font_glyph_count :: proc() -> int {
+  count := utf8.rune_count_in_string(FONT_EXTRA)
+  for range in FONT_RANGES {
+    count += int(range[1] - range[0]) + 1
+  }
+  return count
 }
 
 font_has :: proc(text: string) -> bool {
@@ -40,7 +53,7 @@ font_has :: proc(text: string) -> bool {
 }
 
 text_width :: proc(text: string) -> f32 {
-  return f32(utf8.rune_count_in_string(text)) * GLYPH_EXTENT.x
+  return f32(utf8.rune_count_in_string(text)) * GLYPH_ADVANCE
 }
 
 draw_text :: proc(frame: ^shared.Frame, text: string, position: [2]f32, color: shared.Color) {
@@ -95,7 +108,8 @@ draw_glyphs :: proc(frame: ^shared.Frame, text: string, position: [2]f32, color:
     }
     cell := [2]f32{f32(glyph % GLYPH_COLUMNS), f32(glyph / GLYPH_COLUMNS)}
     source := GLYPH_ORIGIN + cell * GLYPH_EXTENT
-    shared.frame_sprite(frame, {{left, position.y}, GLYPH_EXTENT, source, GLYPH_EXTENT, color})
-    left += GLYPH_EXTENT.x
+    corner := [2]f32{left - GLYPH_OVERHANG, position.y}
+    shared.frame_sprite(frame, {corner, GLYPH_EXTENT, source, GLYPH_EXTENT, color})
+    left += GLYPH_ADVANCE
   }
 }

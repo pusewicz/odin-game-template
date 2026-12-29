@@ -57,7 +57,7 @@ The menu changes the volumes, full screen, the language, and the keys and button
 | `src/view` | turns the state into sprites, sounds and loops. It also has the menu and the texts |
 | `src/passes` | the drawing passes of the game and their shaders. The example has one pass for sprites |
 | `src/shared/picture.odin` | the picture size, and the data that the view gives to the passes |
-| `assets` | atlas with the font, sound and icon. `rake assets:draw` makes them with `assets/draw.rb`. If you draw them by hand, delete this script, because it writes over them |
+| `assets` | atlas with the font, sound and icon. `rake assets:draw` makes them with `assets/draw.rb`. If you draw them by hand, delete `draw.rb` and `truetype.rb`, because the script writes over them |
 | `references` | pictures and hashes of the bot games. `rake reference:check` compares them |
 | `src/shared` | the types between all parts: input, settings, frame, module API |
 | `src/module` | exports game and view as one library for hot reload |
@@ -117,5 +117,8 @@ If you use only `git merge template/main`, Git also merges changes of the exampl
 
 The template has the zlib license, in `LICENSE`. You can use it for commercial and closed games, and a released game does not
 need to name it. Keep `LICENSE` in the source of your game: it covers the parts that come from the template, not your own work.
+
+The font `assets/fonts/monogram-extended.ttf` is [monogram](https://datagoblin.itch.io/monogram) 1.1.0 by datagoblin (Vinicius Menezio). It is
+CC0: you can use it for all purposes, and you need not name it.
 
 The repository does not contain SDL (zlib), miniaudio (public domain or MIT-0) or Slang. `rake setup` downloads them.

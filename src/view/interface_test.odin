@@ -51,11 +51,57 @@ the_whole_font_draws_inside_the_atlas :: proc(t: ^testing.T) {
   defer free(fixture)
   draw_text(&fixture.frame, " ~", {}, shared.WHITE)
   last := fixture.frame.sprites[len(fixture.frame.sprites) - 1]
-  testing.expect_value(t, last.source, [2]f32{84, 56})
+  testing.expect_value(t, last.source, [2]f32{240, 40})
   draw_text(&fixture.frame, "△", {}, shared.WHITE)
   last = fixture.frame.sprites[len(fixture.frame.sprites) - 1]
-  testing.expect_value(t, last.source, [2]f32{54, 64})
+  testing.expect_value(t, last.source, [2]f32{120, 136})
   testing.expect_value(t, text_width("aßc"), 18)
+}
+
+@(private = "file")
+glyph_is_visible :: proc(atlas: ^png.Image, glyph: int) -> bool {
+  extent := [2]int{int(GLYPH_EXTENT.x), int(GLYPH_EXTENT.y)}
+  left := glyph % GLYPH_COLUMNS * extent.x
+  top := int(GLYPH_ORIGIN.y) + glyph / GLYPH_COLUMNS * extent.y
+  if left + extent.x > atlas.width || top + extent.y > atlas.height {
+    return false
+  }
+  for row in top ..< top + extent.y {
+    for column in left ..< left + extent.x {
+      if atlas.pixels[(row * atlas.width + column) * atlas.channels + 3] > 0 {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+@(test)
+the_atlas_and_the_font_have_the_same_letters :: proc(t: ^testing.T) {
+  atlas, error := png.load_from_bytes(ATLAS, {.alpha_add_if_missing}, context.temp_allocator)
+  if !testing.expect_value(t, error, nil) {
+    return
+  }
+  space, _ := font_glyph(' ')
+  fixed_space, _ := font_glyph(0xa0)
+  count := font_glyph_count()
+  for glyph in 0 ..< count {
+    blank := glyph == space || glyph == fixed_space
+    testing.expectf(
+      t,
+      glyph_is_visible(atlas, glyph) != blank,
+      "Letter %d is wrong in the atlas",
+      glyph,
+    )
+  }
+  testing.expect(t, !glyph_is_visible(atlas, count), "The atlas has more letters than the font")
+  last, _ := font_glyph('△')
+  testing.expect_value(t, last, count - 1)
+  testing.expect(
+    t,
+    font_has("Łódź, Čeština, Français, Ñandú, Þór, “…” – € ← ↑ → ↓"),
+  )
+  testing.expect(t, !font_has("Ж"))
 }
 
 @(test)
