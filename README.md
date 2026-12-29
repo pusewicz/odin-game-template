@@ -65,6 +65,7 @@ The menu changes the volumes, full screen, the language, and the keys and button
 | `src/module` | exports game and view as one library for hot reload |
 | `src/host` | the main program. It owns the memory, the settings file and the save file, and connects everything |
 | `src/engine` | `platform`, `renderer`, `audio`, `storage`, `diagnostics`, `hot_reload`, `recorder` |
+| `doctor` | planted bugs that prove that the sanitizers and the leak check work |
 | `tools`, `packaging`, `rakelib` | small tools for checks, package files, Rake tasks |
 | `.claude`, `.githooks` | skills, a setup hook and a format hook for Claude Code, and the commit hook |
 

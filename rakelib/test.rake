@@ -14,27 +14,45 @@ REFUSED_GLOBALS = ["counter: int", "counter := 1", "counter: int = 1", "first, s
                    "@private counter: int"].freeze
 PERMITTED_GLOBALS = ["LIMIT :: 1", "LIMIT : int : 1", "@(rodata)\nTABLE := [2]int{1, 2}", "run :: proc(count: int) {\n}"].freeze
 
+def test_flags(package)
+  engine = package.match?(ENGINE_PACKAGES)
+  libraries = engine ? [*engine_flags(HOST_PLATFORM), *link_flags(*engine_link_arguments)] : [*MATH_FLAGS, *link_flags]
+  [*libraries, *VET_FLAGS, *HOST_FLAGS, *LEAK_FLAGS]
+end
+
+def run_test_packages(name, *flags, packages: TEST_PACKAGES)
+  directory = "#{HOST_BUILD_DIR}/#{name}"
+  mkdir_p directory, verbose: false
+  runs = packages.map do |package|
+    binary = "#{directory}/#{package.delete_prefix("src/").tr("/", "_")}"
+    command = ["odin", "test", package, "-out:#{binary}", *test_flags(package), *flags]
+    [package, "#{binary}.log", Process.spawn(*command, %i[out err] => "#{binary}.log")]
+  end
+  failed = runs.reject do |package, log, pid|
+    passed = Process.wait2(pid).last.success?
+    lines = File.readlines(log, encoding: "UTF-8")
+    puts "#{package}:", passed ? lines.grep(/Finished/) : lines
+    passed
+  end
+  abort "Tests failed: #{failed.map(&:first).join(", ")}" unless failed.empty?
+end
+
 desc "Run all tests"
 task test: %w[test:packages test:layers test:imports test:globals test:private]
 
 namespace :test do
   task packages: :generated do
-    directory = "#{HOST_BUILD_DIR}/test"
-    mkdir_p directory, verbose: false
-    runs = TEST_PACKAGES.map do |package|
-      name = package.delete_prefix("src/").tr("/", "_")
-      log = "#{directory}/#{name}.log"
-      flags = package.match?(ENGINE_PACKAGES) ? [*engine_flags(HOST_PLATFORM), *link_flags(*engine_link_arguments)] : [*MATH_FLAGS, *link_flags]
-      command = ["odin", "test", package, "-out:#{directory}/#{name}", *flags, *VET_FLAGS, *HOST_FLAGS]
-      [package, log, Process.spawn(*command, %i[out err] => log)]
-    end
-    failed = runs.reject do |package, log, pid|
-      passed = Process.wait2(pid).last.success?
-      lines = File.readlines(log, encoding: "UTF-8")
-      puts "#{package}:", passed ? lines.grep(/Finished/) : lines
-      passed
-    end
-    abort "Tests failed: #{failed.map(&:first).join(", ")}" unless failed.empty?
+    run_test_packages "test"
+  end
+
+  desc "Run the tests with the address sanitizer"
+  task asan: :generated do
+    run_test_packages "test-address", *SANITIZER_FLAGS.fetch(:address)
+  end
+
+  desc "Run the tests with the thread sanitizer"
+  task tsan: :generated do
+    run_test_packages "test-thread", *SANITIZER_FLAGS.fetch(:thread)
   end
 
   desc "Prove that the layer check refuses each forbidden import"

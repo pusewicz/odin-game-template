@@ -27,7 +27,7 @@ TOOLS_DIR = ".tools"
 HOST_PACKAGE = "src/host"
 MODULE_PACKAGE = "src/module"
 GAME_INFO = "#{BUILD_DIR}/game_info/game_info.odin".freeze
-ODIN_SOURCES = FileList["src/**/*.odin", "tools/**/*.odin"]
+ODIN_SOURCES = FileList["src/**/*.odin", "tools/**/*.odin", "doctor/**/*.odin"]
 
 CLOBBER.include(BUILD_DIR)
 

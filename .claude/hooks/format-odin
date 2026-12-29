@@ -4,7 +4,7 @@
 require "json"
 
 ROOT = File.realpath("../..", __dir__)
-FORMATTED_DIRS = %w[src tools].map { |directory| "#{ROOT}/#{directory}/" }
+FORMATTED_DIRS = %w[src tools doctor].map { |directory| "#{ROOT}/#{directory}/" }
 
 path = JSON.parse($stdin.read).dig("tool_input", "file_path").to_s
 exit unless path.end_with?(".odin") && File.file?(path)

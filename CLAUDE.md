@@ -25,6 +25,8 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - `rake`: lint, test and build.
 - `rake lint:ruby` and `rake fmt:ruby`: RuboCop for the Rake files. They need `bundle install`. The rules are for Ruby 4.1, but the Rake files must also run on
   Ruby 3.3, which the Steam container and Ubuntu 26.04 have.
+- `rake doctor`: prove that the sanitizers and the leak check find planted bugs on this computer.
+- `rake test:asan` and `rake test:tsan`: the tests with the address and the thread sanitizer.
 - `rake game:check`: find missing setup steps of a new game.
 - `rake run`: hot reload. `rake run:release`: full speed.
 - `rake shot SEED=7 AT=4`: save a picture without a window. The same seed and time give the same bytes.
@@ -146,6 +148,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - Slang makes SPIR-V 1.3 at least. This needs Vulkan 1.1, and SDL asks for 1.0 if `create_device` does not set it.
 - `rake build:linux` uses the Steam Runtime 4 SDK, pinned by digest in `packaging/linux/Dockerfile`. On ARM computers it is emulated and slow.
 - Do not read a C variable with `foreign _`. On Windows, Odin reads it as a DLL import, and a static link leaves it empty. Use a C function.
+- A test that uses SDL needs `defer sdl.CleanupTLS()` as its first line. SDL keeps data for each thread, and the leak check of the address sanitizer on Linux finds it.
 - The Steam container has its own folder in `.tools`, `linux-x86_64-steam`: its glibc is older than the one of the host.
 - SDL_GPU needs the SDL video system, also for `-record`.
 - The colors are not linear. Blending is done on the values of the picture files.
