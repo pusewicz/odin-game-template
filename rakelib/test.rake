@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 TEST_PACKAGES = FileList["src/**/*_test.odin"].pathmap("%d").uniq
+FUZZ_TESTS = %w[main.damaged_replays_are_refused_or_safe main.damaged_saves_are_refused_or_safe].freeze
 ENGINE_PACKAGES = %r{\Asrc/(engine|host|passes)}
 
 def refusal_pattern(import)
@@ -35,6 +36,12 @@ def run_test_packages(name, *flags, packages: TEST_PACKAGES)
     passed
   end
   abort "Tests failed: #{failed.map(&:first).join(", ")}" unless failed.empty?
+end
+
+desc "Give damaged saves and replays to their readers, with the address sanitizer (ROUNDS, default 1000000, and SEED)"
+task fuzz: :generated do
+  run_test_packages "fuzz", *SANITIZER_FLAGS.fetch(:address), "-define:FUZZ_ROUNDS=#{ENV.fetch("ROUNDS", "1000000")}",
+                    "-define:FUZZ_SEED=#{ENV.fetch("SEED", "1")}", "-define:ODIN_TEST_NAMES=#{FUZZ_TESTS.join(",")}", packages: ["src/host"]
 end
 
 desc "Run all tests"

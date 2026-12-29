@@ -26,7 +26,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - `rake lint:ruby` and `rake fmt:ruby`: RuboCop for the Rake files. They need `bundle install`. The rules are for Ruby 4.1, but the Rake files must also run on
   Ruby 3.3, which the Steam container and Ubuntu 26.04 have.
 - `rake doctor`: prove that the sanitizers and the leak check find planted bugs on this computer.
-- `rake test:asan` and `rake test:tsan`: the tests with the address and the thread sanitizer.
+- `rake test:asan` and `rake test:tsan`: the tests with the address and the thread sanitizer. `rake fuzz ROUNDS=1000000 SEED=1`: damage saves and replays.
 - `rake game:check`: find missing setup steps of a new game.
 - `rake run`: hot reload. `rake run:release`: full speed.
 - `rake shot SEED=7 AT=4`: save a picture without a window. The same seed and time give the same bytes.
