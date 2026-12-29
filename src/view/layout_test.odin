@@ -111,15 +111,16 @@ text_boxes :: proc(sprites: []shared.Sprite) -> (boxes: []Text_Box, hidden: Mayb
     length := 1
     for index + length < len(sprites) {
       next := sprites[index + length]
-      offset := [2]f32{f32(length) * GLYPH_EXTENT.x, 0}
+      offset := [2]f32{f32(length) * GLYPH_ADVANCE, 0}
       if !is_glyph(next) || next.color != first.color || next.position != first.position + offset {
         break
       }
       length += 1
     }
     if !is_shadow(sprites, index, length) {
-      size := [2]f32{f32(length) * GLYPH_EXTENT.x, GLYPH_EXTENT.y}
-      append(&texts, Text_Box{{first.position, size}, first.source, first.color})
+      position := first.position + {GLYPH_OVERHANG, 0}
+      size := [2]f32{f32(length) * GLYPH_ADVANCE, GLYPH_EXTENT.y}
+      append(&texts, Text_Box{{position, size}, first.source, first.color})
     }
     index += length
   }
@@ -342,9 +343,9 @@ the_layout_check_finds_each_fault :: proc(t: ^testing.T) {
   start(frame)
   draw_text(frame, "First", {10, 10}, LIGHT)
   draw_text(frame, "Second", {40, 10}, LIGHT)
-  draw_text(frame, "Third", {10, 18}, LIGHT)
+  draw_text(frame, "Third", {10, 22}, LIGHT)
   testing.expect_value(t, layout_fault(&frame.picture, atlas), "")
-  draw_text(frame, "Fourth", {60, 17}, LIGHT)
+  draw_text(frame, "Fourth", {60, 21}, LIGHT)
   expect(t, frame, atlas, "Two texts overlap")
 
   start(frame)

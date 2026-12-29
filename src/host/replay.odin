@@ -37,10 +37,7 @@ replay_load :: proc(replay: ^Replay, path: string) -> bool {
     log.errorf("Cannot read the replay file: %v", error)
     return false
   }
-  replay^ = {
-    bytes = bytes,
-  }
-  if !parse(replay) {
+  if !replay_parse(replay, bytes) {
     log.error("The file is not a replay of this format, or its start is damaged")
     replay_destroy(replay)
     return false
@@ -168,9 +165,11 @@ replay_report :: proc(replay: ^Replay) -> (equal: bool) {
   return replay.end != .Different
 }
 
-@(private = "file")
-parse :: proc(replay: ^Replay) -> bool {
-  rest := replay.bytes
+replay_parse :: proc(replay: ^Replay, bytes: []u8) -> bool {
+  replay^ = {
+    bytes = bytes,
+  }
+  rest := bytes
   if len(rest) < size_of(Session_Header) {
     return false
   }

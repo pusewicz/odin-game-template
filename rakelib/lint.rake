@@ -48,7 +48,7 @@ PROJECT_IMPORTS = {
   "src/engine/renderer" => [],
   "src/passes" => %w[../shared engine:renderer]
 }.freeze
-PROJECT_IMPORT = %r{^\s*import\s+(?:\w+\s+)?"((?:\.|engine:|libraries:)[^"]*)"}
+PROJECT_IMPORT = /^\s*import\s+(?:\w+\s+)?"((?:\.|engine:|libraries:)[^"]*)"/
 
 def forbidden_project_imports(folder, source)
   source.scan(PROJECT_IMPORT).flatten.reject { |path| PROJECT_IMPORTS.fetch(folder).include?(path) }

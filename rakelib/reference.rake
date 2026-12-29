@@ -12,6 +12,13 @@ def reference_hash(*command)
   output[/hash (\h+)/i, 1] || abort("The output has no state hash:\n#{output}")
 end
 
+def check_bot_hash(name, output, status)
+  expected = File.read(REFERENCE_RESULTS)[/^bot state: (\h+)/, 1]
+  found = output[/State hash (\h+)/, 1]
+  abort "#{name}: the bot games have the hash #{found.inspect}, not #{expected}:\n#{output}" unless status.success? && found == expected
+  puts "#{name}: the bot games are equal to the references"
+end
+
 def reference_results
   rm_rf REFERENCE_WORK_DIR, verbose: false
   results = { "bot state" => reference_hash(build_tool("playtest"), "-seeds:#{REFERENCE_SEEDS}") }

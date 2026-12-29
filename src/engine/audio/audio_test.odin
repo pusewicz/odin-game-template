@@ -278,6 +278,7 @@ the_decoder_makes_stereo_samples :: proc(t: ^testing.T) {
 
 @(test)
 the_game_and_the_sound_thread_run_together :: proc(t: ^testing.T) {
+  defer sdl.CleanupTLS()
   sdl.SetHint(sdl.HINT_AUDIO_DRIVER, "dummy")
   audio := fixture_create(500)
   defer fixture_destroy(audio)

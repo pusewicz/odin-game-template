@@ -52,6 +52,6 @@ draw_interface :: proc(
   frame: ^shared.Frame,
 ) {
   buffer: [128]u8
-  draw_text(frame, fmt.bprintf(buffer[:], texts[.Count], rules.save.count), {6, 6}, LIGHT)
-  draw_hint(frame, texts[.Hint], &input.prompts[.Primary], shared.picture_canvas(frame).y - 14)
+  draw_text(frame, fmt.bprintf(buffer[:], texts[.Count], rules.save.count), {6, 3}, LIGHT)
+  draw_hint(frame, texts[.Hint], &input.prompts[.Primary], shared.picture_canvas(frame).y - 18)
 }

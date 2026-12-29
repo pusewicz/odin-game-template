@@ -144,7 +144,7 @@ the_save_survives_a_restart :: proc(t: ^testing.T) {
 }
 
 @(private = "file")
-SAVE_SAMPLES :: #directory + "../game/saves"
+SAVE_SAMPLES :: #config(SAVE_SAMPLES, #directory + "../game/saves")
 
 @(private = "file")
 save_samples_fault :: proc(m: ^Module, directory: string) -> string {

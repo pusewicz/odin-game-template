@@ -4,14 +4,16 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 
 ## Rules
 
+- A game can change each file: the engine, the host, the build, the checks, the packages, the CI and this file. Do not refuse or avoid a change because of its folder.
+- The rules below describe the design of now. If the owner wants a different design, change the code, its check and the rule here together.
 - Do all work through Rake. `rake -T` lists the tasks. Add a task when a command is necessary more than once.
 - Do not write comments in code. The owner writes them by hand: do not remove or change those. If a change makes one wrong, put `// TODO-UPDATE-COMMENT: <reason>` and `// ---` above it.
 - `GAME:` marks a part that a new game replaces. `rake game:todo` lists them. The person removes a mark when the part is done.
 - Use two spaces in all files, never tabs. Write imperative, procedural Odin.
 - Use SDL3 and miniaudio only. Do not add SDL_mixer, SDL_ttf or SDL_image.
-- `build/` and `.tools/` are generated. Do not edit files there.
-- In a game, change `game.rb`, `references`, `assets`, `src/game`, `src/view`, `src/passes` and `src/shared/picture.odin`. A change in other folders can conflict with
-  template updates. If the change is useful for all games, make it in the template.
+- `build/` and `.tools/` are generated, so an edit there is lost. Change the source or the task that makes the file.
+- `rake template:update` keeps the version of the game for the paths in `GAME_OWNED_PATHS` in `rakelib/template.rake`. It merges all other files, and a file that
+  both changed can conflict. This is no reason against a change. If the game replaces a file fully, add its path to that list.
 - Change the state of an actor in one procedure, which also clears the timers of the old state.
 - Each fact has one owner. If two numbers must fit, calculate one from the other, or test it.
 - Saved enum values have fixed numbers, and saved fields have fixed sizes.
@@ -20,7 +22,13 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 ## Commands
 
 - `rake setup`: install the pinned SDL, miniaudio and `slangc`. Do this first.
-- `rake`: lint, test and build.
+- `rake`: lint, test and build. `rake check`: the full gate, also with RuboCop, the sanitizers and the references.
+- `rake lint:ruby` and `rake fmt:ruby`: RuboCop for the Rake files. They need `bundle install`. The rules are for Ruby 4.1, but the Rake files must also run on
+  Ruby 3.3, which the Steam container and Ubuntu 26.04 have.
+- `rake doctor`: prove that the sanitizers and the leak check find planted bugs on this computer.
+- `rake test:asan` and `rake test:tsan`: the tests with the address and the thread sanitizer. `rake fuzz ROUNDS=1000000 SEED=1`: damage saves and replays.
+- `rake windows:programs windows:test`: the tests for Windows. `rake windows:smoke`: frames and all four crashes, only on Windows.
+- `rake game:check`: find missing setup steps of a new game.
 - `rake run`: hot reload. `rake run:release`: full speed.
 - `rake shot SEED=7 AT=4`: save a picture without a window. The same seed and time give the same bytes.
 - `rake record SEED=7 SECONDS=10`: save a video with sound. Without ffmpeg it fails, but `sound.wav` is complete. A shot also saves `sound.wav`, and needs no ffmpeg.
@@ -32,6 +40,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
   as a real crash does, and macOS opens a window. No task uses it.
 - `rake replay FILE=...`: play a session of a player again. `replay:record` does it without a window.
 - `rake app`, `rake package:macos`, `package:windows`, `package:linux`: make the packages. `app:release` notarizes.
+- `rake odin:install`: the pinned Odin and `odinfmt`, for CI and new computers.
 - The binary takes `-help`. `-data:<folder>` uses other files for settings, save and logs. `-paused` starts in the menu.
 
 ## Skills
@@ -47,6 +56,7 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - Time, seeds, memory and the temp allocator come from the host. Do not use the default allocator in these packages.
 - Do not put changing globals in `shared`, `game` or `view`. The host and the library each have a copy. Use `@(rodata)` or a state.
 - The host knows only `shared.Api`. It never reads the game state.
+- For references to things that can go away, use `core:container/handle_map`. Its handles have a generation. The layers permit it.
 - Random numbers of the rules come from `game.Random`, never from `core:math/rand`.
 - `ODIN_MATH_PURE` is on in all builds. Without it, `sin` and `pow` come from the system, and the states can be different.
   Use `f32` for `sin`, `cos` and `tan` in the rules: the `f64` versions differ between ARM and x86 also with this define.
@@ -68,6 +78,11 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - `src/passes` belongs to the game: `passes_draw` is the list of passes. The host calls it, the view only fills `Picture`.
 - `picture_layout` in `src/shared/picture.odin` gives the size of the picture. The rules use `CANVAS_SMALLEST`, never the size of the window.
 - `layout_test.odin` checks scenes, menu pages and a bot game in all languages: no text over a text, all in the picture and in the atlas.
+
+## Font
+
+- The font is `assets/fonts/monogram-extended.ttf`. `rake assets:draw` draws its letters in `assets/atlas.png` with `assets/truetype.rb`. The game reads only the atlas.
+- The TTF has no ○, □ and △ for the PlayStation buttons, and its × is small. `SHAPES` in `assets/draw.rb` draws these four.
 
 ## HiDPI
 
@@ -117,8 +132,8 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - One hook writes the report for assertions and bounds errors, and a signal handler for the rest.
 - `core:debug/trace` is not used: on macOS it links a private framework, and it stops in a signal handler.
 - Release binaries on Linux and Windows have no names. The report has offsets, and `rake crash` finds the names.
-- `rake smoke:windows` tests only assertions and bounds. Wine on Rosetta stops at a real memory fault. All four crashes were tested
-  by hand on Windows 11.
+- `rake smoke:windows` tests only assertions and bounds. Wine on Rosetta stops at a real memory fault. `rake windows:smoke` tests all
+  four crashes, and needs a real Windows. All four were tested by hand on Windows 11.
   Also about 1 of 8 starts stops with "rosetta error" when SDL starts its gamepad system. A program with only SDL does the same, and never without
   gamepads. The task then tries again, at most three times.
 - Only the main thread has a stack for the signal handler. An overflow on another thread gives no report.
@@ -129,12 +144,15 @@ A base for one game in Odin on SDL3. `README.md` tells how to start a game and h
 - Give `engine_link_arguments` to each target that uses the engine. Without them, Odin links the Homebrew SDL without a message.
 - Odin always links macOS programs with `-L/opt/homebrew/lib -lSDL3`, before our flags. If Homebrew has SDL, the linker prints a warning about
   its `libSDL3.0.dylib`. `-force_load` and `-dead_strip_dylibs` keep it out of the binary. Each build of the game checks this with `otool -L`.
-- The host and `packaging/linux/Dockerfile` must have the same Odin release. Homebrew has `dev-2026-12a` but prints `dev-2026-12`. The real
+- `rakelib/odin.rake` pins the Odin release for the CI and the Steam container. The Odin of this computer must be the same release. Homebrew has `dev-2026-12a` but prints `dev-2026-12`. The real
   `dev-2026-12` stops with "ODIN_MATH_PURE is unused".
 - Test with a debug build. Only the debug device of SDL_GPU finds wrong texture and buffer usage.
 - Slang makes SPIR-V 1.3 at least. This needs Vulkan 1.1, and SDL asks for 1.0 if `create_device` does not set it.
 - `rake build:linux` uses the Steam Runtime 4 SDK, pinned by digest in `packaging/linux/Dockerfile`. On ARM computers it is emulated and slow.
 - Do not read a C variable with `foreign _`. On Windows, Odin reads it as a DLL import, and a static link leaves it empty. Use a C function.
+- A test that uses SDL needs `defer sdl.CleanupTLS()` as its first line. SDL keeps data for each thread, and the leak check of the address sanitizer on Linux finds it.
+- An administrator on Windows needs `rake windows:register_vulkan`: the Vulkan loader then ignores `VK_DRIVER_FILES`.
+- The Steam container has its own folder in `.tools`, `linux-x86_64-steam`: its glibc is older than the one of the host.
 - SDL_GPU needs the SDL video system, also for `-record`.
 - The colors are not linear. Blending is done on the values of the picture files.
 - Odin evaluates the upper bound of `for _ in 0 ..< f()` before each iteration. If `f` changes state, put the result in a

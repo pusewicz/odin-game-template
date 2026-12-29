@@ -2,6 +2,7 @@
 
 SLANG_VERSION = "2026.24.2"
 SLANG_CHECKSUMS = {
+  "linux-aarch64" => "baed51d976d78514d89d1715cc5a6420ac1b4374d909c3f4326558cd5dd3d830",
   "linux-x86_64" => "3f44ec49175057f46ec4391d632c0ee32088e44c84b621694f744684cf39bafc",
   "macos-aarch64" => "e32ec16326f23a1fe707d8006c185497f74e85075645ecf87c628d7d7b1f362f"
 }.freeze
@@ -33,12 +34,11 @@ SHADER_SOURCES.each do |source|
          *target, *SHADER_FLAGS, "-o", output
       touch output, verbose: false
     end
-    task shaders: output
   end
 end
 
 desc "Compile the shaders to Metal and SPIR-V"
-task :shaders
+task shaders: SHADER_SOURCES.to_a.product(SHADER_TARGETS.keys).map { |source, extension| source.pathmap("#{SHADER_DIR}/%n.#{extension}") }
 
 namespace :slang do
   desc "Install the pinned slangc #{SLANG_VERSION}"

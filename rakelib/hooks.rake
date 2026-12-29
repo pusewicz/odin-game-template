@@ -19,7 +19,9 @@ namespace :hooks do
     current = git_output("config", "--get", "core.hooksPath")
     next if current == HOOKS_PATH
 
-    abort "core.hooksPath is already #{current}. To use the hooks of this repository, run `git config --local core.hooksPath #{HOOKS_PATH}`" unless current.empty?
+    unless current.empty?
+      abort "core.hooksPath is already #{current}. To use the hooks of this repository, run `git config --local core.hooksPath #{HOOKS_PATH}`"
+    end
 
     own = FileList["#{git_output("rev-parse", "--git-common-dir")}/hooks/*"].exclude(/\.sample$/)
     abort "This repository already has hooks: #{own.join(", ")}. Move them to #{HOOKS_PATH} first" if own.any?

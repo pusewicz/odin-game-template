@@ -139,6 +139,7 @@ an_extra_key_works_until_an_action_takes_it :: proc(t: ^testing.T) {
 
 @(test)
 prompts_follow_the_device_and_the_gamepad_type :: proc(t: ^testing.T) {
+  defer sdl.CleanupTLS()
   window := window_create_fake()
   send_key(&window, .H, true)
   prompts := window_prompts(&window)
@@ -156,6 +157,7 @@ prompts_follow_the_device_and_the_gamepad_type :: proc(t: ^testing.T) {
 
 @(test)
 events_in_the_sdl_queue_pause_and_continue :: proc(t: ^testing.T) {
+  defer sdl.CleanupTLS()
   sync.guard(&system_lock)
   window := window_create_fake()
   if !testing.expect(t, sdl.InitSubSystem({.EVENTS})) {
@@ -179,6 +181,7 @@ events_in_the_sdl_queue_pause_and_continue :: proc(t: ^testing.T) {
 
 @(test)
 a_removed_gamepad_interrupts_the_game :: proc(t: ^testing.T) {
+  defer sdl.CleanupTLS()
   sync.guard(&system_lock)
   window := window_create_fake()
   if !testing.expect(t, sdl.InitSubSystem({.GAMEPAD})) {
@@ -217,6 +220,7 @@ the_default_keys_and_buttons_have_no_conflict :: proc(t: ^testing.T) {
 
 @(test)
 each_key_and_button_name_fits_in_a_prompt :: proc(t: ^testing.T) {
+  defer sdl.CleanupTLS()
   for code in sdl.Scancode {
     name := string(sdl.GetScancodeName(code))
     testing.expectf(t, len(name) <= shared.PROMPT_LIMIT, "%q is too long", name)

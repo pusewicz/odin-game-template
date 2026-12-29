@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-LINUX_PLATFORM = "linux-x86_64"
+LINUX_PLATFORM = "linux-x86_64-steam"
 WINDOWS_PLATFORM = "windows-x86_64"
 VIRTUAL_DISPLAY = ["xvfb-run", "-a", "-s", "-screen 0 1600x900x24"].freeze
 WINDOWS_WORK_DIR = "#{BUILD_DIR}/work/windows".freeze
@@ -14,10 +14,16 @@ def container_image(system)
   "#{GAME.fetch(:id)}-#{system}"
 end
 
+def container_user(command)
+  return [] if HOST_OS != :linux || command.include?("wine")
+
+  ["--user", "#{Process.uid}:#{Process.gid}", "--env", "HOME=/tmp"]
+end
+
 def container_command(system, *command)
-  ["docker", "run", "--rm", "--init", "--platform", "linux/amd64", "--volume", "#{Dir.pwd}:/game",
-   "--env", "GAME_COMMIT=#{game_commit}", "--env", "SDL_AUDIO_DRIVER=dummy",
-   container_image(system), *command]
+  ["docker", "run", "--rm", "--init", "--platform", "linux/amd64", *container_user(command), "--volume", "#{Dir.pwd}:/game",
+   "--env", "GAME_COMMIT=#{game_commit}", *(["--env", "HOST_PLATFORM=#{LINUX_PLATFORM}"] if system == :linux),
+   "--env", "SDL_AUDIO_DRIVER=dummy", container_image(system), *command]
 end
 
 def run_in_container(system, *command)
@@ -48,14 +54,14 @@ def render_template(path, output)
   File.write(output, ERB.new(File.read(path)).result(binding))
 end
 
-def build_container(system, directory)
-  sh "docker", "build", "--quiet", "--platform", "linux/amd64", "--tag", container_image(system), directory
+def build_container(system, directory, arguments = {})
+  sh "docker", "build", "--quiet", "--platform", "linux/amd64", "--tag", container_image(system),
+     *arguments.flat_map { |name, value| ["--build-arg", "#{name}=#{value}"] }, directory
 end
 
 def install_in_container(system, platform)
-  commands = File.directory?(sdl_directory(platform)) ? [] : sdl_build_commands(platform)
-  commands += miniaudio_build_commands(platform) unless miniaudio_current?(platform)
-  commands.each { |command| run_in_container system, *command }
+  install_sdl(platform) { |command| run_in_container system, *command }
+  install_miniaudio(platform) { |command| run_in_container system, *command }
 end
 
 def check_windows_manifest
@@ -68,7 +74,8 @@ end
 
 namespace :container do
   task :linux do
-    build_container :linux, "packaging/linux"
+    url, checksum = odin_package("linux-x86_64")
+    build_container :linux, "packaging/linux", { "ODIN_URL" => url, "ODIN_CHECKSUM" => checksum }
     install_in_container :linux, LINUX_PLATFORM
   end
 
@@ -90,17 +97,13 @@ namespace :build do
     resource = "#{WINDOWS_WORK_DIR}/game.res.o"
     mkdir_p File.dirname(WINDOWS_BINARY), verbose: false
     render_template "packaging/windows/game.rc.erb", "#{WINDOWS_WORK_DIR}/game.rc"
-    sh "odin", "build", HOST_PACKAGE, "-out:#{object}", "-build-mode:obj", "-use-single-module",
-       "-target:windows_amd64", *CONFIG_FLAGS.fetch(:release), *engine_flags(WINDOWS_PLATFORM), *VET_FLAGS
+    sh "odin", "build", HOST_PACKAGE, "-out:#{object}", *WINDOWS_OBJECT_FLAGS,
+       *CONFIG_FLAGS.fetch(:release), *engine_flags(WINDOWS_PLATFORM), *VET_FLAGS
     run_in_container :windows, "convert", "assets/icon.png", "-filter", "box",
                      "-define", "icon:auto-resize=256,64,48,32,16", "#{WINDOWS_WORK_DIR}/icon.ico"
     run_in_container :windows, "x86_64-w64-mingw32-windres", "-I", WINDOWS_WORK_DIR, "#{WINDOWS_WORK_DIR}/game.rc",
                      resource
-    run_in_container :windows, "x86_64-w64-mingw32-gcc", "-municode", "-static", "-Wl,--subsystem,windows",
-                     "-o", WINDOWS_SYMBOLS, object, resource, "packaging/windows/chkstk.s",
-                     "#{sdl_directory(WINDOWS_PLATFORM)}/lib/libSDL3.a", miniaudio_library(WINDOWS_PLATFORM),
-                     *sdl_system_libraries(WINDOWS_PLATFORM),
-                     *WINDOWS_SYSTEM_LIBRARIES.map { |library| "-l#{library}" }
+    link_windows WINDOWS_SYMBOLS, "-Wl,--subsystem,windows", object, resource
     run_in_container :windows, "x86_64-w64-mingw32-strip", "-o", WINDOWS_BINARY, WINDOWS_SYMBOLS
     check_windows_manifest
   end
